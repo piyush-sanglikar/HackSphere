@@ -1,13 +1,12 @@
 import streamlit as st
 import pandas as pd
-import plotly.express as px
-from datetime import datetime, timedelta
+from datetime import datetime
 
 # ---------------------------------------------------------
-# 1. PAGE CONFIG & CLEAN STYLING
+# 1. PAGE CONFIG & STYLING
 # ---------------------------------------------------------
 st.set_page_config(
-    page_title="HackSphere | Interactive Hackathon Hub",
+    page_title="HackSphere | Interactive Hackathon Platform",
     page_icon="🚀",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -15,54 +14,56 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    .block-container {padding-top: 1.5rem; padding-bottom: 2rem;}
-    .metric-card {
-        background-color: #161B22;
-        border: 1px solid #30363D;
-        border-radius: 10px;
-        padding: 16px;
-        text-align: center;
-    }
-    .tag-pill {
+    .block-container {padding-top: 1.4rem; padding-bottom: 2rem;}
+    .skill-badge {
         display: inline-block;
-        padding: 2px 10px;
-        margin: 2px;
-        border-radius: 12px;
-        font-size: 0.8rem;
-        background-color: #21262D;
-        border: 1px solid #388BFD;
-        color: #58A6FF;
+        padding: 3px 10px;
+        margin: 2px 4px 2px 0;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        background-color: #1F2937;
+        border: 1px solid #3B82F6;
+        color: #93C5FD;
     }
+    .status-open {color: #34D399; font-weight: 600;}
+    .status-progress {color: #FBBF24; font-weight: 600;}
+    .status-done {color: #9CA3AF; font-weight: 600;}
 </style>
 """, unsafe_allow_html=True)
 
 # ---------------------------------------------------------
-# 2. INITIALIZE PERSISTENT SESSION STATE
+# 2. PERSISTENT SESSION STATE INITIALIZATION
 # ---------------------------------------------------------
 if "teams" not in st.session_state:
     st.session_state.teams = [
         {
+            "id": 1,
             "team_name": "CivicPulse",
             "track": "Smart Cities & Civic Tech",
-            "looking_for": "Frontend / UI-UX",
-            "skills": ["React", "Maps API", "Python"],
-            "open_slots": 2,
+            "looking_for": "Frontend / Maps UI",
+            "skills": ["Python", "Streamlit", "Maps API", "UI/UX"],
+            "members": ["Aarav", "Meera"],
+            "max_size": 4,
             "contact": "@aarav_dev",
         },
         {
+            "id": 2,
             "team_name": "MedSynth AI",
             "track": "AI & Healthcare",
-            "looking_for": "ML Engineer",
-            "skills": ["PyTorch", "FastAPI", "Streamlit"],
-            "open_slots": 1,
+            "looking_for": "ML / Backend Engineer",
+            "skills": ["Python", "PyTorch", "FastAPI", "Data"],
+            "members": ["Sneha", "Kabir", "Riya"],
+            "max_size": 4,
             "contact": "@sneha_ml",
         },
         {
+            "id": 3,
             "team_name": "GreenGrid",
             "track": "Sustainability & IoT",
-            "looking_for": "Hardware / Full-Stack",
-            "skills": ["ESP32", "Node.js", "Grafana"],
-            "open_slots": 2,
+            "looking_for": "Full-Stack / Dashboard Dev",
+            "skills": ["IoT", "Python", "APIs", "Analytics"],
+            "members": ["Rohan"],
+            "max_size": 3,
             "contact": "@rohan_iot",
         },
     ]
@@ -70,358 +71,441 @@ if "teams" not in st.session_state:
 if "projects" not in st.session_state:
     st.session_state.projects = [
         {
-            "title": "NagarSetu — Local Civic Issue Tracker",
+            "id": 101,
+            "title": "NagarSetu — Ward-Level Civic Issue Tracker",
             "team": "CivicPulse",
             "track": "Smart Cities & Civic Tech",
-            "summary": "Real-time pothole, waterlogging, and streetlight reporting with ward-level heatmaps.",
-            "repo": "https://github.com/example/nagarsetu",
-            "demo": "https://streamlit.app",
-            "votes": 24,
-            "innovation": 9.0,
-            "execution": 8.5,
+            "tagline": "Crowdsourced pothole, drainage, and streetlight reporting with live ward heatmaps.",
+            "repo": "https://github.com/piyush-sanglikar/HackSphere",
+            "demo": "https://hacksphere-d6ex28esdquunlgu6s6gzo.streamlit.app/",
+            "votes": 28,
+            "scores": {"Innovation": 9.0, "Execution": 8.5, "UX": 9.2, "Impact": 8.8},
+            "comments": ["Clean map filters!", "Super intuitive for everyday citizens."],
         },
         {
+            "id": 102,
             "title": "DiagnoScan Lite",
             "team": "MedSynth AI",
             "track": "AI & Healthcare",
-            "summary": "Offline-first triage assistant for rural clinics using lightweight vision models.",
-            "repo": "https://github.com/example/diagnoscan",
-            "demo": "https://streamlit.app",
-            "votes": 19,
-            "innovation": 8.8,
-            "execution": 8.2,
+            "tagline": "Offline-capable symptom triage assistant for rural primary health centers.",
+            "repo": "https://github.com/piyush-sanglikar/HackSphere",
+            "demo": "https://hacksphere-d6ex28esdquunlgu6s6gzo.streamlit.app/",
+            "votes": 22,
+            "scores": {"Innovation": 8.8, "Execution": 8.4, "UX": 8.0, "Impact": 9.1},
+            "comments": ["Great offline fallback handling."],
         },
     ]
 
-if "schedule_completed" not in st.session_state:
-    st.session_state.schedule_completed = {
-        "Opening Ceremony & Track Reveal": True,
-        "Team Lock-in & Repo Setup": True,
-        "Mentor Checkpoint 1": False,
-        "Mid-Hackathon Prototype Freeze": False,
-        "Final Pitch & Live Demo": False,
+if "mentor_tickets" not in st.session_state:
+    st.session_state.mentor_tickets = [
+        {
+            "id": 1,
+            "team": "CivicPulse",
+            "topic": "Deployment & Caching",
+            "issue": "Optimizing map load time on mobile browsers",
+            "urgency": "High",
+            "status": "Open",
+            "mentor": "Unassigned",
+        },
+        {
+            "id": 2,
+            "team": "GreenGrid",
+            "topic": "Pitch & Demo Flow",
+            "issue": "Trimming 5-minute demo down to a sharp 3-minute story",
+            "urgency": "Medium",
+            "status": "In Progress",
+            "mentor": "Mentor Priya",
+        },
+    ]
+
+if "upvoted_ids" not in st.session_state:
+    st.session_state.upvoted_ids = set()
+
+if "joined_teams" not in st.session_state:
+    st.session_state.joined_teams = set()
+
+if "checklist" not in st.session_state:
+    st.session_state.checklist = {
+        "Problem statement & user flow locked": True,
+        "GitHub repo & live deployment connected": True,
+        "Core interactive demo tested end-to-end": False,
+        "Mentor checkpoint completed": False,
+        "3-minute demo pitch rehearsed": False,
     }
 
 # ---------------------------------------------------------
-# 3. SIDEBAR: LIVE EVENT PULSE & QUICK NAVIGATION
+# 3. SIDEBAR: ROLE SWITCHER, NAVIGATION & LIVE PULSE
 # ---------------------------------------------------------
 with st.sidebar:
     st.title("🚀 HackSphere")
-    st.caption("Build. Collaborate. Ship Live.")
+    st.caption("Interactive Hackathon Operating System")
+
+    role = st.segmented_control(
+        "Active Role",
+        ["Participant", "Mentor", "Judge"],
+        default="Participant",
+    ) or "Participant"
+
+    st.divider()
 
     nav = st.radio(
-        "Navigate",
+        "Workspace",
         [
             "🏠 Command Center",
-            "🤝 Team Finder & Formation",
-            "💡 Project Gallery & Voting",
-            "🎯 Idea & Pitch Evaluator",
-            "📊 Live Analytics & Leaderboard",
+            "🤝 Smart Team Matcher",
+            "💡 Project Gallery & Arena",
+            "🆘 Live Mentor Help Desk",
+            "🎯 Pitch & README Studio",
+            "🏆 Judge Console & Leaderboard",
         ],
     )
 
     st.divider()
-    st.subheader("⏱️ Submission Countdown")
-    hours_left = st.slider("Simulate Hours Remaining", 1, 36, 14)
-    progress_pct = int(((36 - hours_left) / 36) * 100)
-    st.progress(progress_pct, text=f"{hours_left}h remaining ({progress_pct}% elapsed)")
+    st.subheader("⏱️ Sprint Tracker")
+    hours_left = st.slider("Hours Remaining", 0, 36, 12)
+    elapsed_pct = int(((36 - hours_left) / 36) * 100)
+    st.progress(elapsed_pct, text=f"{hours_left}h left · {elapsed_pct}% sprint elapsed")
 
     st.divider()
-    st.subheader("✅ Builder Checklist")
-    for milestone, done in st.session_state.schedule_completed.items():
-        st.session_state.schedule_completed[milestone] = st.checkbox(milestone, value=done)
+    st.subheader("✅ Readiness Checklist")
+    completed_count = 0
+    for task, state in st.session_state.checklist.items():
+        checked = st.checkbox(task, value=state)
+        st.session_state.checklist[task] = checked
+        if checked:
+            completed_count += 1
+    st.caption(f"Progress: **{completed_count}/{len(st.session_state.checklist)}** milestones done")
 
 # ---------------------------------------------------------
 # 4. VIEW 1: COMMAND CENTER
 # ---------------------------------------------------------
 if nav == "🏠 Command Center":
     st.title("HackSphere Command Center")
-    st.write("Central workspace for builders, mentors, and judges to coordinate in real time.")
+    st.write(f"Viewing as **{role}** · Switch roles anytime in the sidebar to unlock Mentor or Judge actions.")
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Active Teams", len(st.session_state.teams), "+2 today")
-    c2.metric("Submitted Prototypes", len(st.session_state.projects), "Live")
     total_votes = sum(p["votes"] for p in st.session_state.projects)
-    c3.metric("Community Votes", total_votes, "+7 last hr")
-    open_spots = sum(t["open_slots"] for t in st.session_state.teams)
-    c4.metric("Open Team Slots", open_spots, "Recruiting")
+    open_slots = sum(max(0, t["max_size"] - len(t["members"])) for t in st.session_state.teams)
+    open_tickets = sum(1 for tk in st.session_state.mentor_tickets if tk["status"] != "Resolved")
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Active Squads", len(st.session_state.teams), f"{open_slots} open seats")
+    m2.metric("Live Prototypes", len(st.session_state.projects), "Deployed")
+    m3.metric("Community Upvotes", total_votes, "Live")
+    m4.metric("Active Mentor Tickets", open_tickets, "Queue")
 
     st.divider()
+    left_col, right_col = st.columns([1.25, 1])
 
-    col_left, col_right = st.columns([1.3, 1])
-
-    with col_left:
-        st.subheader("🧭 Hackathon Tracks & Problem Statements")
-        track_choice = st.selectbox(
-            "Explore Track Details",
-            [
-                "Smart Cities & Civic Tech",
-                "AI & Healthcare",
-                "Sustainability & IoT",
-                "FinTech & Digital Public Infrastructure",
-            ],
-        )
-
-        track_details = {
+    with left_col:
+        st.subheader("🧭 Interactive Track Explorer")
+        tracks = {
             "Smart Cities & Civic Tech": {
-                "brief": "Build citizen-first tools for urban mobility, local discovery, safety alerts, and municipal transparency.",
-                "prize": "₹50,000 + Cloud Credits",
-                "api_hint": "OpenStreetMap, Leaflet/Folium, GTFS Transit Feeds, Public Civic Datasets",
+                "problem": "Solve everyday urban friction—local discovery, transit visibility, safety alerts, or civic reporting.",
+                "judging_focus": "Everyday usability, speed, and zero-clutter navigation.",
+                "prize": "₹50,000 + Incubation Credits",
             },
             "AI & Healthcare": {
-                "brief": "Create accessible diagnostic aids, vernacular health assistants, or hospital workflow optimizers.",
-                "prize": "₹50,000 + GPU Compute Grants",
-                "api_hint": "Hugging Face Inference, Whisper ASR, FHIR Mock APIs",
+                "problem": "Build practical triage assistants, vernacular medical summaries, or clinic workflow tools.",
+                "judging_focus": "Accuracy, low-bandwidth resilience, and clear human-in-the-loop guardrails.",
+                "prize": "₹50,000 + Compute Grant",
             },
             "Sustainability & IoT": {
-                "brief": "Monitor energy consumption, urban air quality, or waste segregation with real-time dashboards.",
+                "problem": "Track energy, air quality, or waste streams with actionable real-time alerts.",
+                "judging_focus": "Live sensor/API integration and measurable impact.",
                 "prize": "₹40,000 + Hardware Kits",
-                "api_hint": "OpenAQ API, MQTT Brokers, Plotly Live Streams",
             },
             "FinTech & Digital Public Infrastructure": {
-                "brief": "Simplify micro-merchant bookkeeping, fraud detection, or vernacular financial literacy.",
-                "prize": "₹40,000 + Incubation Fast-Track",
-                "api_hint": "Account Aggregator Sandboxes, OCR Receipt Parsers",
+                "problem": "Empower micro-merchants and students with instant bookkeeping, invoicing, or fraud alerts.",
+                "judging_focus": "Trust, clarity, and frictionless onboarding.",
+                "prize": "₹40,000 + Fintech Sandbox Access",
             },
         }
+        selected_track = st.selectbox("Select a Track to Inspect", list(tracks.keys()))
+        t_data = tracks[selected_track]
+        st.info(f"**Problem Focus:** {t_data['problem']}")
+        st.write(f"**What Judges Reward:** {t_data['judging_focus']}")
+        st.write(f"**Track Award:** `{t_data['prize']}`")
 
-        info = track_details[track_choice]
-        st.info(f"**Challenge Brief:** {info['brief']}")
-        st.write(f"**Track Prize:** {info['prize']}")
-        st.write(f"**Recommended Stack / Data:** `{info['api_hint']}`")
-
-    with col_right:
-        st.subheader("📅 Live Event Schedule")
-        schedule_df = pd.DataFrame(
-            [
-                {"Time": "09:00 AM", "Session": "Kickoff & Problem Release", "Venue": "Main Auditorium"},
-                {"Time": "11:30 AM", "Session": "Team Lock-in & Repo Init", "Venue": "Discord / Hub"},
-                {"Time": "04:00 PM", "Session": "Mentor Architecture Review", "Venue": "Table 1–12"},
-                {"Time": "09:00 PM", "Session": "Mid-Night Build Sprint", "Venue": "Hacking Zone"},
-                {"Time": "10:00 AM (+1)", "Session": "Code Freeze & Demo Pitch", "Venue": "Demo Stage"},
-            ]
-        )
-        st.dataframe(schedule_df, use_container_width=True, hide_index=True)
+    with right_col:
+        st.subheader("📅 Live Run-of-Show")
+        schedule = pd.DataFrame([
+            {"Time": "09:00 AM", "Milestone": "Opening & Track Unlock", "Status": "Completed"},
+            {"Time": "11:00 AM", "Milestone": "Squad Lock & Repo Init", "Status": "Completed"},
+            {"Time": "04:00 PM", "Milestone": "Mentor Architecture Check", "Status": "Live Now"},
+            {"Time": "09:30 PM", "Milestone": "Mid-Sprint Prototype Demo", "Status": "Upcoming"},
+            {"Time": "10:00 AM", "Milestone": "Code Freeze & Final Pitch", "Status": "Upcoming"},
+        ])
+        st.dataframe(schedule, use_container_width=True, hide_index=True)
 
 # ---------------------------------------------------------
-# 5. VIEW 2: TEAM FINDER & FORMATION
+# 5. VIEW 2: SMART TEAM MATCHER
 # ---------------------------------------------------------
-elif nav == "🤝 Team Finder & Formation":
-    st.title("Team Finder & Squad Builder")
-    st.write("Filter open squads by track or post your own team listing immediately.")
+elif nav == "🤝 Smart Team Matcher":
+    st.title("Smart Team Matcher & Squad Builder")
+    st.write("Pick your skills to compute live compatibility scores and join or leave squads with one click.")
 
-    filter_track = st.multiselect(
-        "Filter by Track",
-        options=list({t["track"] for t in st.session_state.teams}),
-        default=[],
+    f1, f2, f3 = st.columns([1.2, 1.5, 1])
+    your_name = f1.text_input("Your Builder Name", value="Piyush")
+    your_skills = f2.multiselect(
+        "Your Skills",
+        ["Python", "Streamlit", "React", "UI/UX", "Maps API", "PyTorch", "FastAPI", "IoT", "APIs", "Analytics"],
+        default=["Python", "Streamlit", "UI/UX"],
     )
+    track_filter = f3.selectbox("Filter Track", ["All Tracks"] + sorted({t["track"] for t in st.session_state.teams}))
 
-    filtered_teams = [
-        t for t in st.session_state.teams if not filter_track or t["track"] in filter_track
-    ]
+    st.divider()
 
-    for idx, team in enumerate(filtered_teams):
+    for team in st.session_state.teams:
+        if track_filter != "All Tracks" and team["track"] != track_filter:
+            continue
+
+        overlap = set(your_skills).intersection(set(team["skills"]))
+        match_pct = int((len(overlap) / max(1, len(team["skills"]))) * 100)
+        seats_left = max(0, team["max_size"] - len(team["members"]))
+        already_joined = team["id"] in st.session_state.joined_teams
+
         with st.container(border=True):
-            t_col1, t_col2, t_col3 = st.columns([2.2, 1.3, 1])
-            with t_col1:
+            c1, c2, c3 = st.columns([2.4, 1, 1])
+            with c1:
                 st.subheader(f"{team['team_name']} · `{team['track']}`")
-                st.write(f"**Looking for:** {team['looking_for']} | **Contact:** `{team['contact']}`")
-                tags_html = "".join([f"<span class='tag-pill'>{s}</span>" for s in team["skills"]])
-                st.markdown(tags_html, unsafe_allow_html=True)
-            with t_col2:
-                st.metric("Open Slots", team["open_slots"])
-            with t_col3:
-                if team["open_slots"] > 0:
-                    if st.button("Request to Join", key=f"join_{idx}", use_container_width=True):
-                        team["open_slots"] -= 1
-                        st.success(f"Join request sent to {team['team_name']}!")
+                st.write(f"**Needs:** {team['looking_for']} · **Members ({len(team['members'])}/{team['max_size']}):** {', '.join(team['members'])}")
+                badges = "".join(f"<span class='skill-badge'>{s}</span>" for s in team["skills"])
+                st.markdown(badges, unsafe_allow_html=True)
+            with c2:
+                st.metric("Skill Match", f"{match_pct}%", f"{len(overlap)} shared")
+            with c3:
+                if already_joined:
+                    if st.button("Leave Squad", key=f"leave_{team['id']}", use_container_width=True):
+                        if your_name in team["members"]:
+                            team["members"].remove(your_name)
+                        st.session_state.joined_teams.remove(team["id"])
+                        st.rerun()
+                elif seats_left > 0:
+                    if st.button(f"Join ({seats_left} left)", key=f"join_{team['id']}", type="primary", use_container_width=True):
+                        member_label = your_name.strip() or "Guest Builder"
+                        if member_label not in team["members"]:
+                            team["members"].append(member_label)
+                        st.session_state.joined_teams.add(team["id"])
                         st.rerun()
                 else:
-                    st.button("Squad Full", key=f"full_{idx}", disabled=True, use_container_width=True)
+                    st.button("Full", key=f"full_{team['id']}", disabled=True, use_container_width=True)
 
     st.divider()
-    st.subheader("➕ Post a New Team Listing")
-    with st.form("new_team_form", clear_on_submit=True):
-        f1, f2 = st.columns(2)
-        t_name = f1.text_input("Team Name", placeholder="e.g., Deccan Builders")
-        t_track = f2.selectbox(
-            "Track",
-            [
-                "Smart Cities & Civic Tech",
-                "AI & Healthcare",
-                "Sustainability & IoT",
-                "FinTech & Digital Public Infrastructure",
-            ],
-        )
-        f3, f4, f5 = st.columns(3)
-        t_role = f3.text_input("Role Needed", placeholder="e.g., Backend / UI Designer")
-        t_skills = f4.text_input("Tech Stack (comma-separated)", placeholder="Python, Streamlit, GitHub")
-        t_slots = f5.number_input("Open Slots", min_value=1, max_value=4, value=2)
-        t_contact = st.text_input("Discord / GitHub Handle", placeholder="@yourhandle")
-
-        if st.form_submit_button("Publish Team Listing", type="primary"):
-            if t_name.strip() and t_role.strip():
-                st.session_state.teams.append(
-                    {
-                        "team_name": t_name.strip(),
-                        "track": t_track,
-                        "looking_for": t_role.strip(),
-                        "skills": [s.strip() for s in t_skills.split(",") if s.strip()] or ["Generalist"],
-                        "open_slots": int(t_slots),
-                        "contact": t_contact.strip() or "@builder",
-                    }
-                )
-                st.success(f"Team '{t_name}' added to the board!")
-                st.rerun()
-            else:
-                st.warning("Please enter both a Team Name and Role Needed.")
-
-# ---------------------------------------------------------
-# 6. VIEW 3: PROJECT GALLERY & LIVE VOTING
-# ---------------------------------------------------------
-elif nav == "💡 Project Gallery & Voting":
-    st.title("Live Prototype Showcase & Upvoting")
-    st.write("Submit your live app & GitHub repo, test peer builds, and upvote top prototypes.")
-
-    with st.expander("🚀 Submit Your Hackathon Project", expanded=False):
-        with st.form("submit_project_form", clear_on_submit=True):
-            p1, p2 = st.columns(2)
-            p_title = p1.text_input("Project Title", placeholder="e.g., HackSphere Live")
-            p_team = p2.text_input("Team Name", placeholder="e.g., Solo / Squad Name")
-            p_track = st.selectbox(
-                "Category Track",
-                [
-                    "Smart Cities & Civic Tech",
-                    "AI & Healthcare",
-                    "Sustainability & IoT",
-                    "FinTech & Digital Public Infrastructure",
-                ],
+    with st.expander("➕ Create a New Squad Listing"):
+        with st.form("create_squad_form", clear_on_submit=True):
+            nc1, nc2 = st.columns(2)
+            new_team_name = nc1.text_input("Squad Name", placeholder="e.g., PuneCivic Labs")
+            new_team_track = nc2.selectbox(
+                "Track",
+                ["Smart Cities & Civic Tech", "AI & Healthcare", "Sustainability & IoT", "FinTech & Digital Public Infrastructure"],
             )
-            p_summary = st.text_area("Elevator Pitch (2–3 lines)", placeholder="What problem does it solve and how does it work?")
-            u1, u2 = st.columns(2)
-            p_repo = u1.text_input("GitHub Repository URL", value="https://github.com/piyush-sanglikar/HackSphere")
-            p_demo = u2.text_input("Live App URL", value="https://hacksphere-d6ex28esdquunlgu6s6gzo.streamlit.app/")
+            nc3, nc4, nc5 = st.columns(3)
+            new_role = nc3.text_input("Role Needed", placeholder="Frontend / API Integration")
+            new_skills = nc4.multiselect(
+                "Desired Stack",
+                ["Python", "Streamlit", "React", "UI/UX", "Maps API", "PyTorch", "FastAPI", "IoT", "APIs", "Analytics"],
+                default=["Python", "Streamlit"],
+            )
+            new_max = nc5.number_input("Max Team Size", 2, 5, 4)
 
-            if st.form_submit_button("Submit Project to Gallery", type="primary"):
-                if p_title.strip() and p_summary.strip():
-                    st.session_state.projects.append(
-                        {
-                            "title": p_title.strip(),
-                            "team": p_team.strip() or "Independent Builder",
-                            "track": p_track,
-                            "summary": p_summary.strip(),
-                            "repo": p_repo.strip(),
-                            "demo": p_demo.strip(),
-                            "votes": 1,
-                            "innovation": 8.5,
-                            "execution": 8.5,
-                        }
-                    )
-                    st.success("Project submitted and live in the gallery!")
+            if st.form_submit_button("Launch Squad", type="primary"):
+                if new_team_name.strip() and new_role.strip():
+                    st.session_state.teams.append({
+                        "id": len(st.session_state.teams) + 1,
+                        "team_name": new_team_name.strip(),
+                        "track": new_team_track,
+                        "looking_for": new_role.strip(),
+                        "skills": new_skills or ["Python"],
+                        "members": [your_name.strip() or "Founder"],
+                        "max_size": int(new_max),
+                        "contact": "@lead_builder",
+                    })
+                    st.success(f"Squad '{new_team_name}' is now live!")
                     st.rerun()
                 else:
-                    st.warning("Project Title and Elevator Pitch are required.")
+                    st.warning("Enter both a Squad Name and Role Needed.")
 
-    st.divider()
-    sort_by = st.radio("Sort Gallery By", ["Most Upvoted", "Highest Judge Score"], horizontal=True)
+# ---------------------------------------------------------
+# 6. VIEW 3: PROJECT GALLERY & LIVE FEEDBACK ARENA
+# ---------------------------------------------------------
+elif nav == "💡 Project Gallery & Arena":
+    st.title("Live Prototype Gallery & Feedback Arena")
+    st.write("Test deployed apps, toggle upvotes, and leave actionable feedback for builders.")
 
-    sorted_projects = sorted(
+    with st.expander("🚀 Submit a Live Prototype"):
+        with st.form("submit_build_form", clear_on_submit=True):
+            p1, p2 = st.columns(2)
+            title = p1.text_input("Project Title", placeholder="e.g., HackSphere Live")
+            team = p2.text_input("Team Name", placeholder="e.g., CivicPulse")
+            track = st.selectbox(
+                "Track",
+                ["Smart Cities & Civic Tech", "AI & Healthcare", "Sustainability & IoT", "FinTech & Digital Public Infrastructure"],
+            )
+            tagline = st.text_area("What does it do?", placeholder="Describe the core user problem and live functionality.")
+            u1, u2 = st.columns(2)
+            repo = u1.text_input("GitHub Repo URL", value="https://github.com/piyush-sanglikar/HackSphere")
+            demo = u2.text_input("Live App URL", value="https://hacksphere-d6ex28esdquunlgu6s6gzo.streamlit.app/")
+
+            if st.form_submit_button("Publish Prototype", type="primary"):
+                if title.strip() and tagline.strip():
+                    st.session_state.projects.append({
+                        "id": 100 + len(st.session_state.projects) + 1,
+                        "title": title.strip(),
+                        "team": team.strip() or "Independent",
+                        "track": track,
+                        "tagline": tagline.strip(),
+                        "repo": repo.strip(),
+                        "demo": demo.strip(),
+                        "votes": 1,
+                        "scores": {"Innovation": 8.5, "Execution": 8.5, "UX": 8.5, "Impact": 8.5},
+                        "comments": [],
+                    })
+                    st.success("Prototype added to gallery!")
+                    st.rerun()
+                else:
+                    st.warning("Please provide both a Project Title and description.")
+
+    sort_mode = st.radio("Sort By", ["Most Upvoted", "Highest Judge Average"], horizontal=True)
+    projects_sorted = sorted(
         st.session_state.projects,
-        key=lambda x: x["votes"] if sort_by == "Most Upvoted" else (x["innovation"] + x["execution"]),
+        key=lambda p: p["votes"] if sort_mode == "Most Upvoted" else sum(p["scores"].values()) / 4,
         reverse=True,
     )
 
-    for idx, proj in enumerate(sorted_projects):
+    for proj in projects_sorted:
+        avg_score = sum(proj["scores"].values()) / len(proj["scores"])
+        voted = proj["id"] in st.session_state.upvoted_ids
+
         with st.container(border=True):
-            c_info, c_vote = st.columns([4, 1])
-            with c_info:
+            col_main, col_side = st.columns([3.5, 1])
+            with col_main:
                 st.subheader(proj["title"])
-                st.caption(f"By **{proj['team']}** · Track: `{proj['track']}`")
-                st.write(proj["summary"])
+                st.caption(f"Team **{proj['team']}** · `{proj['track']}` · Judge Avg: **{avg_score:.2f}/10**")
+                st.write(proj["tagline"])
                 st.markdown(f"[🔗 GitHub Repo]({proj['repo']}) &nbsp;|&nbsp; [🌐 Live Demo]({proj['demo']})")
-            with c_vote:
-                st.metric("Upvotes", proj["votes"])
-                if st.button("▲ Upvote", key=f"vote_{idx}", use_container_width=True):
-                    proj["votes"] += 1
+
+                with st.expander(f"💬 Peer Feedback ({len(proj['comments'])})"):
+                    for c in proj["comments"]:
+                        st.write(f"- {c}")
+                    fb = st.text_input("Add quick feedback", key=f"fb_input_{proj['id']}", placeholder="Share UX or feature feedback...")
+                    if st.button("Post Comment", key=f"fb_btn_{proj['id']}"):
+                        if fb.strip():
+                            proj["comments"].append(f"[{role}] {fb.strip()}")
+                            st.rerun()
+
+            with col_side:
+                st.metric("Votes", proj["votes"])
+                btn_label = "✓ Upvoted" if voted else "▲ Upvote"
+                if st.button(btn_label, key=f"vote_{proj['id']}", type="secondary" if voted else "primary", use_container_width=True):
+                    if voted:
+                        proj["votes"] -= 1
+                        st.session_state.upvoted_ids.remove(proj["id"])
+                    else:
+                        proj["votes"] += 1
+                        st.session_state.upvoted_ids.add(proj["id"])
                     st.rerun()
 
 # ---------------------------------------------------------
-# 7. VIEW 4: INTERACTIVE IDEA & PITCH EVALUATOR
+# 7. VIEW 4: LIVE MENTOR HELP DESK
 # ---------------------------------------------------------
-elif nav == "🎯 Idea & Pitch Evaluator":
-    st.title("Hackathon Idea & Pitch Readiness Simulator")
-    st.write("Test how judges will score your idea before stepping on stage.")
+elif nav == "🆘 Live Mentor Help Desk":
+    st.title("Live Mentor Help Desk")
+    st.write("Teams request unblocking help; switch to **Mentor** role in the sidebar to claim and resolve tickets.")
 
-    col_in, col_out = st.columns([1.2, 1])
+    with st.form("ticket_form", clear_on_submit=True):
+        tc1, tc2, tc3 = st.columns([1.2, 1.2, 1])
+        tk_team = tc1.text_input("Your Team Name", placeholder="e.g., CivicPulse")
+        tk_topic = tc2.selectbox("Help Category", ["Backend / API", "Streamlit Deployment", "UI/UX Simplification", "Pitch & Demo Flow"])
+        tk_urgency = tc3.selectbox("Urgency", ["Medium", "High", "Critical"])
+        tk_issue = st.text_input("Describe what you're stuck on", placeholder="e.g., Need help structuring session_state for live filtering")
 
-    with col_in:
-        idea_name = st.text_input("Project Name", value="HackSphere")
-        problem_clarity = st.slider("1. Real-World Problem Severity (1–10)", 1, 10, 8)
-        working_demo = st.slider("2. Live Working Prototype Completeness (1–10)", 1, 10, 9)
-        ux_simplicity = st.slider("3. Everyday User Simplicity & Clutter-Free UI (1–10)", 1, 10, 8)
-        tech_depth = st.slider("4. Technical Execution & Data Integration (1–10)", 1, 10, 8)
-        pitch_time = st.number_input("Planned Pitch Duration (minutes)", 1.0, 10.0, 3.0, step=0.5)
+        if st.form_submit_button("Request Mentor", type="primary"):
+            if tk_team.strip() and tk_issue.strip():
+                st.session_state.mentor_tickets.insert(0, {
+                    "id": len(st.session_state.mentor_tickets) + 1,
+                    "team": tk_team.strip(),
+                    "topic": tk_topic,
+                    "issue": tk_issue.strip(),
+                    "urgency": tk_urgency,
+                    "status": "Open",
+                    "mentor": "Unassigned",
+                })
+                st.success("Ticket added to live mentor queue!")
+                st.rerun()
+            else:
+                st.warning("Enter your Team Name and issue description.")
 
-    with col_out:
-        weighted_score = (
-            problem_clarity * 0.25
-            + working_demo * 0.35
-            + ux_simplicity * 0.20
-            + tech_depth * 0.20
-        )
-        st.subheader(f"Readiness Score: {weighted_score:.2f} / 10")
-        st.progress(int(weighted_score * 10))
-
-        if weighted_score >= 8.5:
-            st.success("🏆 **Podium Contender:** Strong working demo and clear user value.")
-        elif weighted_score >= 7.0:
-            st.info("⚡ **Solid Finalist:** Tighten your 30-second hook and highlight live functionality.")
-        else:
-            st.warning("🛠️ **Needs Polish:** Prioritize a working end-to-end user flow over extra slides.")
-
-        if pitch_time > 4.0:
-            st.error("⏱️ Warning: Most hackathon pitches enforce a strict 3–4 minute cap. Trim intro slides.")
-        else:
-            st.caption(f"✅ {pitch_time} min fits standard demo-day pacing (60s problem + 120s live demo).")
+    st.divider()
+    for tk in st.session_state.mentor_tickets:
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([2.6, 1, 1.2])
+            with c1:
+                st.subheader(f"#{tk['id']} · {tk['team']} ({tk['topic']})")
+                st.write(tk["issue"])
+                st.caption(f"Urgency: **{tk['urgency']}** · Assigned Mentor: **{tk['mentor']}**")
+            with c2:
+                st.write(f"**Status:** {tk['status']}")
+            with c3:
+                if role == "Mentor":
+                    if tk["status"] == "Open":
+                        if st.button("Claim Ticket", key=f"claim_{tk['id']}", type="primary", use_container_width=True):
+                            tk["status"] = "In Progress"
+                            tk["mentor"] = "Active Mentor"
+                            st.rerun()
+                    elif tk["status"] == "In Progress":
+                        if st.button("Mark Resolved", key=f"resolve_{tk['id']}", use_container_width=True):
+                            tk["status"] = "Resolved"
+                            st.rerun()
+                else:
+                    st.caption("Switch role to **Mentor** to manage tickets")
 
 # ---------------------------------------------------------
-# 8. VIEW 5: LIVE ANALYTICS & LEADERBOARD
+# 8. VIEW 5: PITCH & README STUDIO
 # ---------------------------------------------------------
-elif nav == "📊 Live Analytics & Leaderboard":
-    st.title("Live Hackathon Analytics & Judge Leaderboard")
+elif nav == "🎯 Pitch & README Studio":
+    st.title("Interactive Pitch & README Generator")
+    st.write("Generate a crisp 3-minute demo script and a deployment-ready GitHub `README.md` in seconds.")
 
-    df_projects = pd.DataFrame(st.session_state.projects)
-    df_projects["Total Judge Score"] = (df_projects["innovation"] + df_projects["execution"]).round(1)
-
-    chart_c1, chart_c2 = st.columns(2)
-
-    with chart_c1:
-        st.subheader("Votes by Prototype")
-        fig_votes = px.bar(
-            df_projects,
-            x="title",
-            y="votes",
-            color="track",
-            text="votes",
-            labels={"title": "Project", "votes": "Community Votes"},
-        )
-        fig_votes.update_layout(showlegend=True, height=360)
-        st.plotly_chart(fig_votes, use_container_width=True)
-
-    with chart_c2:
-        st.subheader("Teams by Track")
-        df_teams = pd.DataFrame(st.session_state.teams)
-        track_counts = df_teams["track"].value_counts().reset_index()
-        track_counts.columns = ["Track", "Teams"]
-        fig_tracks = px.pie(track_counts, names="Track", values="Teams", hole=0.45)
-        fig_tracks.update_layout(height=360)
-        st.plotly_chart(fig_tracks, use_container_width=True)
-
-    st.subheader("🏅 Official Judge Standings")
-    st.dataframe(
-        df_projects[["title", "team", "track", "votes", "innovation", "execution", "Total Judge Score"]].sort_values(
-            by="Total Judge Score", ascending=False
-        ),
-        use_container_width=True,
-        hide_index=True,
+    g1, g2 = st.columns(2)
+    proj_name = g1.text_input("Project Name", value="HackSphere")
+    target_user = g2.text_input("Target User", value="Hackathon organizers, builders, and judges")
+    core_problem = st.text_input("Core Problem Solved", value="Disconnected spreadsheets, messy team formation, and static demo days")
+    key_features = st.text_area(
+        "Key Interactive Features (one per line)",
+        value="Smart skill-based squad matching\nLive prototype gallery with peer feedback & upvoting\nReal-time mentor help queue\nInteractive judge scoring console & live leaderboard",
     )
+
+    features_list = [f.strip() for f in key_features.splitlines() if f.strip()]
+    bullets_md = "\n".join([f"- **{feat}**" for feat in features_list])
+
+    tab_pitch, tab_readme = st.tabs(["🎤 3-Minute Demo Pitch Script", "📄 Copy-Ready README.md"])
+
+    with tab_pitch:
+        st.subheader("Timed Stage Script (180 Seconds)")
+        st.markdown(f"""
+**0:00 – 0:30 | The Hook & Problem**  
+"Hi everyone, we're presenting **{proj_name}**. Right now, {target_user} struggle with {core_problem.lower()}."
+
+**0:30 – 2:15 | Live Product Walkthrough**  
+"Instead of static forms, {proj_name} runs as a live interactive workspace featuring:
+{bullets_md}
+Let me show you how a participant, mentor, and judge interact with it live right now..."
+
+**2:15 – 3:00 | Impact & What's Next**  
+"Everything is built with a clean, zero-clutter interface so any first-time user can navigate immediately without instructions. Thank you!"
+        """)
+
+    with tab_readme:
+        readme_text = f"""# {proj_name}
+
+> Interactive platform built for **{target_user}** to solve **{core_problem.lower()}**.
+
+## Key Features
+{bullets_md}
+
+## Quick Start (Local)
+```bash
+git clone [https://github.com/piyush-sanglikar/HackSphere.git](https://github.com/piyush-sanglikar/HackSphere.git)
+cd HackSphere
+pip install -r requirements.txt
+streamlit run app.py
