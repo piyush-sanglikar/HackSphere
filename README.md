@@ -1,8 +1,8 @@
 # 🎯 Placement Readiness Copilot
 
-![CI](https://github.com/<your-username>/<your-repo>/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/piyush-sanglikar/HackSphere/actions/workflows/ci.yml/badge.svg)
 
-**Live app:** <paste Streamlit URL>
+**Live app:** https://hacksphere-d6ex28esdquunlgu6s6gzo.streamlit.app/
 
 ## Vertical
 Campus: career development and placement preparation.
