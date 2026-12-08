@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 # ---------------------------------------------------------
-# 1. PAGE CONFIG & UNSTOP-INSPIRED DASHBOARD STYLING
+# 1. PAGE CONFIG & PROFESSIONAL THEME STYLING
 # ---------------------------------------------------------
 st.set_page_config(
     page_title="HackSphere | Hackathon & Builder Hub",
@@ -14,34 +14,49 @@ st.set_page_config(
 st.markdown(
     """
 <style>
-    .block-container {padding-top: 1.2rem; padding-bottom: 2rem;}
-    .hero-banner {
-        background: linear-gradient(120deg, #1E3A8A 0%, #0F172A 65%, #1E1B4B 100%);
+    .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+        max-width: 1280px;
+    }
+    .hub-header {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #172554 100%);
         border: 1px solid #334155;
         border-radius: 14px;
-        padding: 22px 26px;
-        margin-bottom: 18px;
+        padding: 24px 28px;
+        margin-bottom: 20px;
     }
-    .pill-tag {
+    .hub-header h1 {
+        margin: 0 0 6px 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #F8FAFC;
+    }
+    .hub-header p {
+        margin: 0;
+        font-size: 0.98rem;
+        color: #CBD5E1;
+    }
+    .badge-soft {
         display: inline-block;
         padding: 3px 10px;
-        margin: 2px 4px 2px 0;
-        border-radius: 999px;
+        margin-right: 6px;
+        border-radius: 6px;
         font-size: 0.76rem;
         font-weight: 600;
         background-color: #1E293B;
-        border: 1px solid #475569;
+        border: 1px solid #334155;
         color: #E2E8F0;
     }
-    .prize-badge {
+    .badge-prize {
         display: inline-block;
-        padding: 3px 10px;
-        border-radius: 8px;
+        padding: 4px 10px;
+        border-radius: 6px;
         font-size: 0.78rem;
         font-weight: 600;
-        background-color: #064E3B;
-        border: 1px solid #10B981;
-        color: #A7F3D0;
+        background-color: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        color: #6EE7B7;
     }
 </style>
 """,
@@ -49,21 +64,20 @@ st.markdown(
 )
 
 # ---------------------------------------------------------
-# 2. PERSISTENT SESSION STATE
+# 2. SESSION STATE INITIALIZATION
 # ---------------------------------------------------------
 if "challenges" not in st.session_state:
     st.session_state.challenges = [
         {
             "id": "HS-01",
             "title": "UrbanPulse Civic & Mobility Sprint",
-            "organizer": "Deccan Civic Labs",
+            "organizer": "Maharashtra Civic Tech Lab",
             "category": "Hackathon",
             "mode": "Hybrid",
             "prize": "₹75,000 + Cloud Credits",
             "registrations": 340,
             "days_left": 3,
-            "tags": ["Civic Tech", "Maps", "Python"],
-            "brief": "Build fast, clutter-free tools for local transit visibility, civic issue reporting, or neighborhood discovery.",
+            "brief": "Build fast, clear tools for local transit visibility, civic issue reporting, or neighborhood discovery.",
         },
         {
             "id": "HS-02",
@@ -74,8 +88,7 @@ if "challenges" not in st.session_state:
             "prize": "₹60,000 + GPU Grants",
             "registrations": 515,
             "days_left": 5,
-            "tags": ["AI / ML", "Healthcare", "Streamlit"],
-            "brief": "Design practical symptom/triage workflows or vernacular health assistants with transparent fallbacks.",
+            "brief": "Design practical triage workflows or vernacular health assistants with reliable fallbacks.",
         },
         {
             "id": "HS-03",
@@ -86,8 +99,7 @@ if "challenges" not in st.session_state:
             "prize": "₹50,000 + Hardware Kits",
             "registrations": 218,
             "days_left": 7,
-            "tags": ["Sustainability", "Analytics", "IoT"],
-            "brief": "Create interactive dashboards and alert systems for energy efficiency, air quality, or waste tracking.",
+            "brief": "Create clear dashboards and alert workflows for energy use, air quality, or waste tracking.",
         },
         {
             "id": "HS-04",
@@ -98,8 +110,7 @@ if "challenges" not in st.session_state:
             "prize": "₹80,000 + Incubation",
             "registrations": 420,
             "days_left": 2,
-            "tags": ["FinTech", "APIs", "UX"],
-            "brief": "Simplify bookkeeping, cashflow tracking, and digital onboarding for small shops and students.",
+            "brief": "Simplify bookkeeping, cashflow visibility, and digital onboarding for small businesses.",
         },
     ]
 
@@ -108,6 +119,28 @@ if "registered_ids" not in st.session_state:
 
 if "bookmarked_ids" not in st.session_state:
     st.session_state.bookmarked_ids = {"HS-02"}
+
+if "squads" not in st.session_state:
+    st.session_state.squads = [
+        {
+            "name": "CivicPulse",
+            "challenge": "UrbanPulse Civic & Mobility Sprint",
+            "need": "UI/UX & Frontend",
+            "spots": 2,
+        },
+        {
+            "name": "MedSynth AI",
+            "challenge": "HealthBridge AI Triage Challenge",
+            "need": "Data & Deployment",
+            "spots": 1,
+        },
+        {
+            "name": "EcoGrid Makers",
+            "challenge": "EcoGrid Smart Sustainability Hack",
+            "need": "Backend & APIs",
+            "spots": 2,
+        },
+    ]
 
 if "submissions" not in st.session_state:
     st.session_state.submissions = [
@@ -131,291 +164,363 @@ if "submissions" not in st.session_state:
         },
     ]
 
-if "my_profile" not in st.session_state:
-    st.session_state.my_profile = {
+if "profile" not in st.session_state:
+    st.session_state.profile = {
         "name": "Piyush",
-        "role": "Builder / Full-Stack",
-        "team_name": "HackSphere Squad",
-        "ready_to_team": True,
+        "role": "Full-Stack & Civic Builder",
+        "squad": "HackSphere Squad",
     }
 
 # ---------------------------------------------------------
-# 3. SIDEBAR NAVIGATION & BUILDER CARD
+# 3. SIDEBAR NAVIGATION & USER SUMMARY
 # ---------------------------------------------------------
 with st.sidebar:
     st.title("⚡ HackSphere")
-    st.caption("Opportunities · Teams · Submissions · Leaderboard")
+    st.caption("Hackathons · Teams · Submissions · Standings")
 
-    page = st.radio(
-        "Dashboard Sections",
+    section = st.radio(
+        "Go to",
         [
-            "🧭 Explore Hub",
-            "📌 My Dashboard",
-            "🧩 Team & Squad Board",
-            "📤 Submit & Vote Arena",
-            "🏆 Leaderboard & Insights",
+            "🧭 Explore Challenges",
+            "📌 My Workspace",
+            "🧩 Find a Team",
+            "📤 Submissions & Voting",
+            "🏆 Leaderboard",
         ],
+        label_visibility="collapsed",
     )
 
     st.divider()
-    st.subheader("👤 Builder Pass")
-    st.write(f"**{st.session_state.my_profile['name']}** · {st.session_state.my_profile['role']}")
-    st.caption(f"Squad: `{st.session_state.my_profile['team_name']}`")
+    st.markdown(f"**{st.session_state.profile['name']}**")
+    st.caption(f"{st.session_state.profile['role']} · `{st.session_state.profile['squad']}`")
 
-    c_a, c_b = st.columns(2)
-    c_a.metric("Registered", len(st.session_state.registered_ids))
-    c_b.metric("Saved", len(st.session_state.bookmarked_ids))
+    k1, k2 = st.columns(2)
+    k1.metric("Registered", len(st.session_state.registered_ids))
+    k2.metric("Bookmarked", len(st.session_state.bookmarked_ids))
 
 # ---------------------------------------------------------
-# 4. VIEW 1: UNSTOP-STYLE EXPLORE HUB
+# 4. EXPLORE CHALLENGES
 # ---------------------------------------------------------
-if page == "🧭 Explore Hub":
+if section == "🧭 Explore Challenges":
     st.markdown(
         """
-        <div class="hero-banner">
-            <h2 style="margin:0 0 6px 0; color:#FFFFFF;">Discover Hackathons, Sprints & Builder Challenges</h2>
-            <p style="margin:0; color:#CBD5E1;">Filter live challenges, bookmark opportunities, register in one click, and track active rounds.</p>
+        <div class="hub-header">
+            <h1>HackSphere Challenge Hub</h1>
+            <p>Browse active hackathons and builder sprints, filter by mode or track, and register in one click.</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Search & Filter Bar
-    s1, s2, s3, s4 = st.columns([2, 1.2, 1.2, 1.2])
-    search_q = s1.text_input("Search challenges, tracks, or organizers", placeholder="e.g., Civic, AI, Sustainability...")
-    cat_filter = s2.selectbox("Category", ["All", "Hackathon", "AI Challenge", "Innovation Sprint"])
-    mode_filter = s3.selectbox("Mode", ["All", "Online", "Hybrid", "Offline"])
-    sort_by = s4.selectbox("Sort By", ["Closing Soonest", "Most Popular", "Highest Prize"])
+    # Top Summary Strip
+    s1, s2, s3 = st.columns(3)
+    s1.metric("Active Challenges", len(st.session_state.challenges))
+    s2.metric(
+        "Total Builders Enrolled",
+        sum(c["registrations"] for c in st.session_state.challenges),
+    )
+    s3.metric("Your Active Registrations", len(st.session_state.registered_ids))
 
-    def prize_num(p_str: str) -> int:
-        digits = "".join(ch for ch in p_str if ch.isdigit())
-        return int(digits) if digits else 0
+    st.write("")
 
-    filtered = []
-    for ch in st.session_state.challenges:
-        q = search_q.strip().lower()
-        matches_q = (
-            not q
-            or q in ch["title"].lower()
-            or q in ch["brief"].lower()
-            or q in ch["organizer"].lower()
-            or any(q in t.lower() for t in ch["tags"])
+    # Search & Filter Controls
+    f1, f2, f3, f4 = st.columns([2.2, 1.2, 1.2, 1.2])
+    query = f1.text_input(
+        "Search",
+        placeholder="Search by title, organizer, or topic...",
+        label_visibility="collapsed",
+    )
+    cat_sel = f2.selectbox(
+        "Category",
+        ["All Categories", "Hackathon", "AI Challenge", "Innovation Sprint"],
+        label_visibility="collapsed",
+    )
+    mode_sel = f3.selectbox(
+        "Mode",
+        ["All Modes", "Online", "Hybrid", "Offline"],
+        label_visibility="collapsed",
+    )
+    sort_sel = f4.selectbox(
+        "Sort",
+        ["Closing Soonest", "Most Popular"],
+        label_visibility="collapsed",
+    )
+
+    q_lower = query.strip().lower()
+    visible_challenges = [
+        c
+        for c in st.session_state.challenges
+        if (
+            not q_lower
+            or q_lower in c["title"].lower()
+            or q_lower in c["organizer"].lower()
+            or q_lower in c["brief"].lower()
         )
-        matches_cat = cat_filter == "All" or ch["category"] == cat_filter
-        matches_mode = mode_filter == "All" or ch["mode"] == mode_filter
-        if matches_q and matches_cat and matches_mode:
-            filtered.append(ch)
+        and (cat_sel == "All Categories" or c["category"] == cat_sel)
+        and (mode_sel == "All Modes" or c["mode"] == mode_sel)
+    ]
 
-    if sort_by == "Closing Soonest":
-        filtered.sort(key=lambda x: x["days_left"])
-    elif sort_by == "Most Popular":
-        filtered.sort(key=lambda x: x["registrations"], reverse=True)
+    if sort_sel == "Closing Soonest":
+        visible_challenges.sort(key=lambda x: x["days_left"])
     else:
-        filtered.sort(key=lambda x: prize_num(x["prize"]), reverse=True)
+        visible_challenges.sort(key=lambda x: x["registrations"], reverse=True)
 
-    st.caption(f"Showing **{len(filtered)}** active opportunities")
+    if not visible_challenges:
+        st.info("No challenges match your current filter. Clear search text or select **All Categories**.")
+    else:
+        for i in range(0, len(visible_challenges), 2):
+            row_cols = st.columns(2)
+            for idx, ch in enumerate(visible_challenges[i : i + 2]):
+                is_reg = ch["id"] in st.session_state.registered_ids
+                is_saved = ch["id"] in st.session_state.bookmarked_ids
 
-    # 2-Column Card Grid
-    for i in range(0, len(filtered), 2):
-        cols = st.columns(2)
-        for idx_in_row, ch in enumerate(filtered[i : i + 2]):
-            is_reg = ch["id"] in st.session_state.registered_ids
-            is_saved = ch["id"] in st.session_state.bookmarked_ids
+                with row_cols[idx]:
+                    with st.container(border=True):
+                        top_left, top_right = st.columns([3, 1])
+                        with top_left:
+                            st.markdown(
+                                f"<span class='badge-soft'>{ch['category']}</span><span class='badge-soft'>{ch['mode']}</span>",
+                                unsafe_allow_html=True,
+                            )
+                        with top_right:
+                            st.caption(f"**{ch['days_left']}d left**")
 
-            with cols[idx_in_row]:
-                with st.container(border=True):
-                    top_l, top_r = st.columns([3, 1.2])
-                    with top_l:
-                        st.markdown(f"<span class='pill-tag'>{ch['category']}</span> <span class='pill-tag'>{ch['mode']}</span>", unsafe_allow_html=True)
-                    with top_r:
-                        st.caption(f"⏳ **{ch['days_left']}d left**")
+                        st.subheader(ch["title"])
+                        st.caption(f"{ch['organizer']} · {ch['registrations']} participants")
+                        st.write(ch["brief"])
+                        st.markdown(
+                            f"<span class='badge-prize'>{ch['prize']}</span>",
+                            unsafe_allow_html=True,
+                        )
+                        st.write("")
 
-                    st.subheader(ch["title"])
-                    st.caption(f"By **{ch['organizer']}** · {ch['registrations']} builders joined")
-                    st.write(ch["brief"])
-                    st.markdown(f"<span class='prize-badge'>🏆 {ch['prize']}</span>", unsafe_allow_html=True)
-
-                    st.write("")
-                    b1, b2 = st.columns([2, 1])
-                    with b1:
-                        if is_reg:
-                            if st.button("✓ Registered", key=f"unreg_{ch['id']}", use_container_width=True):
-                                st.session_state.registered_ids.remove(ch["id"])
-                                ch["registrations"] -= 1
-                                st.rerun()
-                        else:
-                            if st.button("Register Now", key=f"reg_{ch['id']}", type="primary", use_container_width=True):
-                                st.session_state.registered_ids.add(ch["id"])
-                                ch["registrations"] += 1
-                                st.rerun()
-                    with b2:
-                        save_label = "★ Saved" if is_saved else "☆ Save"
-                        if st.button(save_label, key=f"save_{ch['id']}", use_container_width=True):
-                            if is_saved:
-                                st.session_state.bookmarked_ids.remove(ch["id"])
+                        act1, act2 = st.columns([2, 1])
+                        with act1:
+                            if is_reg:
+                                if st.button(
+                                    "Registered ✓",
+                                    key=f"unreg_{ch['id']}",
+                                    use_container_width=True,
+                                ):
+                                    st.session_state.registered_ids.remove(ch["id"])
+                                    ch["registrations"] -= 1
+                                    st.rerun()
                             else:
-                                st.session_state.bookmarked_ids.add(ch["id"])
-                            st.rerun()
+                                if st.button(
+                                    "Register",
+                                    key=f"reg_{ch['id']}",
+                                    type="primary",
+                                    use_container_width=True,
+                                ):
+                                    st.session_state.registered_ids.add(ch["id"])
+                                    ch["registrations"] += 1
+                                    st.rerun()
+                        with act2:
+                            btn_txt = "Saved ★" if is_saved else "Save ☆"
+                            if st.button(
+                                btn_txt,
+                                key=f"bm_{ch['id']}",
+                                use_container_width=True,
+                            ):
+                                if is_saved:
+                                    st.session_state.bookmarked_ids.remove(ch["id"])
+                                else:
+                                    st.session_state.bookmarked_ids.add(ch["id"])
+                                st.rerun()
 
 # ---------------------------------------------------------
-# 5. VIEW 2: PERSONAL BUILDER DASHBOARD
+# 5. MY WORKSPACE
 # ---------------------------------------------------------
-elif page == "📌 My Dashboard":
-    st.title("My Builder Dashboard")
-    st.write("Track your active registrations, saved challenges, and round-by-round readiness.")
+elif section == "📌 My Workspace":
+    st.title("My Workspace")
+    st.caption("Update your builder profile and track readiness for registered challenges.")
 
-    with st.expander("✏️ Edit Builder Profile"):
-        with st.form("profile_form"):
-            p_col1, p_col2, p_col3 = st.columns(3)
-            p_name = p_col1.text_input("Display Name", value=st.session_state.my_profile["name"])
-            p_role = p_col2.text_input("Primary Role", value=st.session_state.my_profile["role"])
-            p_team = p_col3.text_input("Team Name", value=st.session_state.my_profile["team_name"])
-            if st.form_submit_button("Update Pass", type="primary"):
-                st.session_state.my_profile["name"] = p_name.strip() or "Builder"
-                st.session_state.my_profile["role"] = p_role.strip() or "Developer"
-                st.session_state.my_profile["team_name"] = p_team.strip() or "Solo / Squad"
-                st.success("Builder pass updated!")
+    with st.expander("Edit Builder Profile", expanded=False):
+        with st.form("edit_profile"):
+            p1, p2, p3 = st.columns(3)
+            name_in = p1.text_input("Name", value=st.session_state.profile["name"])
+            role_in = p2.text_input("Primary Role", value=st.session_state.profile["role"])
+            squad_in = p3.text_input("Squad Name", value=st.session_state.profile["squad"])
+            if st.form_submit_button("Save Profile", type="primary"):
+                st.session_state.profile["name"] = name_in.strip() or "Builder"
+                st.session_state.profile["role"] = role_in.strip() or "Developer"
+                st.session_state.profile["squad"] = squad_in.strip() or "Solo Builder"
+                st.success("Profile saved.")
                 st.rerun()
 
-    st.subheader("🎟️ Registered Challenges")
-    my_regs = [c for c in st.session_state.challenges if c["id"] in st.session_state.registered_ids]
-    if not my_regs:
-        st.info("You haven't registered for any challenge yet. Go to **Explore Hub** and click **Register Now**.")
+    st.subheader("Registered Challenges")
+    enrolled = [
+        c for c in st.session_state.challenges if c["id"] in st.session_state.registered_ids
+    ]
+    if not enrolled:
+        st.info("No active registrations yet. Open **Explore Challenges** to register.")
     else:
-        for ch in my_regs:
+        for ch in enrolled:
             with st.container(border=True):
-                c1, c2, c3 = st.columns([2.5, 1.5, 1])
+                c1, c2, c3 = st.columns([2.5, 1.2, 1.3])
                 with c1:
-                    st.markdown(f"**{ch['title']}** · `{ch['mode']}`")
-                    st.caption(f"Organizer: {ch['organizer']} · Prize: {ch['prize']}")
+                    st.markdown(f"**{ch['title']}**")
+                    st.caption(f"{ch['mode']} · {ch['days_left']} days remaining · {ch['prize']}")
                 with c2:
-                    st.write(f"Deadline: **{ch['days_left']} days left**")
+                    st.write(f"Squad: `{st.session_state.profile['squad']}`")
                 with c3:
-                    round_pct = st.slider(
-                        "Prep %",
+                    prep = st.slider(
+                        "Readiness",
                         0,
                         100,
-                        65,
-                        key=f"prep_{ch['id']}",
+                        70,
+                        key=f"ready_{ch['id']}",
+                        label_visibility="collapsed",
                     )
-                    st.progress(round_pct)
+                    st.progress(prep, text=f"{prep}% ready")
 
 # ---------------------------------------------------------
-# 6. VIEW 3: TEAM & SQUAD BOARD
+# 6. FIND A TEAM
 # ---------------------------------------------------------
-elif page == "🧩 Team & Squad Board":
-    st.title("Team Formation & Squad Board")
-    st.write("Connect with teammates by role or publish a call for collaborators.")
+elif section == "🧩 Find a Team":
+    st.title("Team & Squad Directory")
+    st.caption("Join an existing team needing your skill set or post an open role in seconds.")
 
-    if "squads" not in st.session_state:
-        st.session_state.squads = [
-            {"name": "CivicPulse", "challenge": "UrbanPulse Civic & Mobility Sprint", "need": "UI/UX & Frontend", "spots": 2},
-            {"name": "MedSynth AI", "challenge": "HealthBridge AI Triage Challenge", "need": "Data & Deployment", "spots": 1},
-            {"name": "EcoGrid Makers", "challenge": "EcoGrid Smart Sustainability Hack", "need": "Backend & APIs", "spots": 2},
-        ]
-
-    need_filter = st.selectbox("Filter by Needed Role", ["All Roles", "UI/UX & Frontend", "Data & Deployment", "Backend & APIs"])
+    role_filter = st.selectbox(
+        "Filter by Needed Role",
+        ["All Roles", "UI/UX & Frontend", "Data & Deployment", "Backend & APIs"],
+    )
 
     for idx, sq in enumerate(st.session_state.squads):
-        if need_filter != "All Roles" and sq["need"] != need_filter:
+        if role_filter != "All Roles" and sq["need"] != role_filter:
             continue
         with st.container(border=True):
-            s1, s2, s3 = st.columns([2.5, 1.2, 1])
+            s1, s2, s3 = st.columns([2.6, 1, 1.1])
             with s1:
                 st.subheader(sq["name"])
-                st.caption(f"Challenge: **{sq['challenge']}** · Looking for: `{sq['need']}`")
+                st.caption(f"{sq['challenge']} · Looking for **{sq['need']}**")
             with s2:
                 st.metric("Open Spots", sq["spots"])
             with s3:
                 if sq["spots"] > 0:
-                    if st.button("Apply to Join", key=f"apply_{idx}", type="primary", use_container_width=True):
+                    if st.button(
+                        "Join Team",
+                        key=f"join_sq_{idx}",
+                        type="primary",
+                        use_container_width=True,
+                    ):
                         sq["spots"] -= 1
-                        st.success(f"Applied to {sq['name']}!")
+                        st.success(f"Joined {sq['name']}.")
                         st.rerun()
                 else:
-                    st.button("Filled", key=f"filled_{idx}", disabled=True, use_container_width=True)
+                    st.button(
+                        "Team Full",
+                        key=f"full_sq_{idx}",
+                        disabled=True,
+                        use_container_width=True,
+                    )
 
     st.divider()
-    st.subheader("➕ Post a Teammate Request")
-    with st.form("post_squad_form", clear_on_submit=True):
+    st.subheader("Post a Teammate Request")
+    with st.form("add_squad_form", clear_on_submit=True):
         f1, f2, f3 = st.columns(3)
-        sq_name = f1.text_input("Squad Name", placeholder="e.g., Pune Builders")
-        sq_need = f2.selectbox("Role Needed", ["UI/UX & Frontend", "Data & Deployment", "Backend & APIs"])
-        sq_spots = f3.number_input("Spots Open", 1, 4, 2)
-        sq_chal = st.selectbox("Target Challenge", [c["title"] for c in st.session_state.challenges])
-        if st.form_submit_button("Publish Request", type="primary"):
+        sq_name = f1.text_input("Team Name", placeholder="e.g., Deccan Innovators")
+        sq_need = f2.selectbox(
+            "Role Needed", ["UI/UX & Frontend", "Data & Deployment", "Backend & APIs"]
+        )
+        sq_spots = f3.number_input("Open Spots", 1, 4, 2)
+        sq_chal = st.selectbox(
+            "Challenge", [c["title"] for c in st.session_state.challenges]
+        )
+        if st.form_submit_button("Post Listing", type="primary"):
             if sq_name.strip():
-                st.session_state.squads.append({
-                    "name": sq_name.strip(),
-                    "challenge": sq_chal,
-                    "need": sq_need,
-                    "spots": int(sq_spots),
-                })
-                st.success("Squad listing published!")
+                st.session_state.squads.append(
+                    {
+                        "name": sq_name.strip(),
+                        "challenge": sq_chal,
+                        "need": sq_need,
+                        "spots": int(sq_spots),
+                    }
+                )
+                st.success("Team listing posted.")
                 st.rerun()
             else:
-                st.warning("Please enter a Squad Name.")
+                st.warning("Enter a Team Name before posting.")
 
 # ---------------------------------------------------------
-# 7. VIEW 4: SUBMIT & VOTE ARENA
+# 7. SUBMISSIONS & VOTING
 # ---------------------------------------------------------
-elif page == "📤 Submit & Vote Arena":
-    st.title("Project Submissions & Live Voting")
-    st.write("Submit your project entry for an active round or upvote top community builds.")
+elif section == "📤 Submissions & Voting":
+    st.title("Submissions & Community Voting")
+    st.caption("Submit a project build for the current round or upvote standout entries.")
 
-    with st.expander("🚀 Submit Project Entry"):
-        with st.form("sub_form", clear_on_submit=True):
+    with st.expander("Submit a Project Entry", expanded=False):
+        with st.form("submit_entry", clear_on_submit=True):
             c1, c2 = st.columns(2)
-            proj_title = c1.text_input("Project Name", placeholder="e.g., HackSphere Live")
-            team_name = c2.text_input("Team Name", value=st.session_state.my_profile["team_name"])
-            chal_sel = st.selectbox("Challenge", [c["title"] for c in st.session_state.challenges])
-            round_sel = st.selectbox("Current Round", ["Round 1: Idea & Architecture", "Round 2: Prototype Demo", "Final Pitch"])
+            proj_name = c1.text_input("Project Title", placeholder="e.g., HackSphere")
+            team_name = c2.text_input(
+                "Team Name", value=st.session_state.profile["squad"]
+            )
+            chal_name = st.selectbox(
+                "Challenge", [c["title"] for c in st.session_state.challenges]
+            )
+            round_name = st.selectbox(
+                "Stage",
+                ["Round 1: Idea & Architecture", "Round 2: Prototype Demo", "Final Pitch"],
+            )
             if st.form_submit_button("Submit Entry", type="primary"):
-                if proj_title.strip():
-                    st.session_state.submissions.append({
-                        "project": proj_title.strip(),
-                        "team": team_name.strip() or "Solo Builder",
-                        "challenge": chal_sel,
-                        "round": round_sel,
-                        "status": "Submitted",
-                        "votes": 1,
-                        "score": 8.4,
-                    })
-                    st.success("Project submitted!")
+                if proj_name.strip():
+                    st.session_state.submissions.append(
+                        {
+                            "project": proj_name.strip(),
+                            "team": team_name.strip() or "Solo Builder",
+                            "challenge": chal_name,
+                            "round": round_name,
+                            "status": "Submitted",
+                            "votes": 1,
+                            "score": 8.5,
+                        }
+                    )
+                    st.success("Project entry submitted.")
                     st.rerun()
                 else:
-                    st.warning("Project Name is required.")
+                    st.warning("Please enter a Project Title.")
 
     for idx, sub in enumerate(st.session_state.submissions):
         with st.container(border=True):
-            m1, m2, m3 = st.columns([3, 1.3, 1])
+            m1, m2, m3 = st.columns([3, 1.1, 1])
             with m1:
                 st.subheader(sub["project"])
-                st.caption(f"Team **{sub['team']}** · `{sub['round']}` · Status: **{sub['status']}**")
-                st.write(f"Challenge: {sub['challenge']}")
+                st.caption(
+                    f"**{sub['team']}** · {sub['round']} · Status: **{sub['status']}**"
+                )
+                st.write(sub["challenge"])
             with m2:
                 st.metric("Votes", sub["votes"])
             with m3:
-                if st.button("▲ Vote", key=f"sub_vote_{idx}", type="primary", use_container_width=True):
+                if st.button(
+                    "▲ Upvote",
+                    key=f"up_{idx}",
+                    type="primary",
+                    use_container_width=True,
+                ):
                     sub["votes"] += 1
                     st.rerun()
 
 # ---------------------------------------------------------
-# 8. VIEW 5: LEADERBOARD & INSIGHTS
+# 8. LEADERBOARD
 # ---------------------------------------------------------
-elif page == "🏆 Leaderboard & Insights":
-    st.title("Live Leaderboard & Challenge Insights")
+elif section == "🏆 Leaderboard":
+    st.title("Live Leaderboard & Insights")
+    st.caption("Real-time comparison of community votes and challenge participation.")
 
-    df_sub = pd.DataFrame(st.session_state.submissions).sort_values(by="votes", ascending=False)
+    df_sub = pd.DataFrame(st.session_state.submissions).sort_values(
+        by="votes", ascending=False
+    )
     df_ch = pd.DataFrame(st.session_state.challenges)
 
-    col1, col2 = st.columns(2)
-    with col1:
-        st.subheader("Top Voted Projects")
+    c1, c2 = st.columns(2)
+    with c1:
+        st.subheader("Votes by Project")
         st.bar_chart(df_sub.set_index("project")["votes"], height=300)
-    with col2:
-        st.subheader("Registrations by Challenge")
+    with c2:
+        st.subheader("Participants by Challenge")
         st.bar_chart(df_ch.set_index("title")["registrations"], height=300)
 
-    st.subheader("📊 Submission Standings")
+    st.subheader("Current Standings")
     st.dataframe(df_sub, use_container_width=True, hide_index=True)
