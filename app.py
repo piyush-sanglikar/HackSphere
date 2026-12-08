@@ -639,7 +639,7 @@ elif nav == "🎯 Pitch & README Studio":
     )
 
     features_list = [f.strip() for f in key_features.splitlines() if f.strip()]
-    bullets_md = "\n".join([f"- **{feat}**" for feat in features_list])
+    bullets_md = "\n".join(["- **" + feat + "**" for feat in features_list])
 
     tab_pitch, tab_readme = st.tabs(
         ["🎤 3-Minute Demo Pitch Script", "📄 Copy-Ready README.md"]
@@ -649,10 +649,19 @@ elif nav == "🎯 Pitch & README Studio":
         st.subheader("Timed Stage Script (180 Seconds)")
         st.markdown(
             "**0:00 – 0:30 | The Hook & Problem**  \n"
-            f'"Hi everyone, we\'re presenting **{proj_name}**. Right now, {target_user} struggle with {core_problem.lower()}."\n\n'
+            '"Hi everyone, we\'re presenting **'
+            + proj_name
+            + "**. Right now, "
+            + target_user
+            + " struggle with "
+            + core_problem.lower()
+            + '."\n\n'
             "**0:30 – 2:15 | Live Product Walkthrough**  \n"
-            f'"Instead of static forms, {proj_name} runs as a live interactive workspace featuring:\n{bullets_md}\n'
-            'Let me show you how a participant, mentor, and judge interact with it live right now..."\n\n'
+            '"Instead of static forms, **'
+            + proj_name
+            + "** runs as a live interactive workspace featuring:\n"
+            + bullets_md
+            + '\nLet me show you how a participant, mentor, and judge interact with it live right now..."\n\n'
             "**2:15 – 3:00 | Impact & What's Next**  \n"
             '"Everything is built with a clean, zero-clutter interface so any first-time user can navigate immediately without instructions. Thank you!"'
         )
@@ -709,45 +718,4 @@ elif nav == "🏆 Judge Console & Leaderboard":
             0.5,
         )
         s_ux = sc3.slider(
-            "UX Simplicity", 1.0, 10.0, float(target_proj["scores"]["UX"]), 0.5
-        )
-        s_imp = sc4.slider(
-            "Real-World Impact", 1.0, 10.0, float(target_proj["scores"]["Impact"]), 0.5
-        )
-
-        if st.button("Save Official Judge Scores", type="primary"):
-            target_proj["scores"] = {
-                "Innovation": s_inn,
-                "Execution": s_exe,
-                "UX": s_ux,
-                "Impact": s_imp,
-            }
-            st.success(f"Updated scores for {chosen_title}!")
-            st.rerun()
-    else:
-        st.info(
-            "Switch **Active Role** to **Judge** in the left sidebar to score prototypes live."
-        )
-
-    st.divider()
-    rows = []
-    for p in st.session_state.projects:
-        sc = p["scores"]
-        weighted = round(
-            sc["Innovation"] * 0.25
-            + sc["Execution"] * 0.30
-            + sc["UX"] * 0.20
-            + sc["Impact"] * 0.25,
-            2,
-        )
-        rows.append(
-            {
-                "Project": p["title"],
-                "Team": p["team"],
-                "Track": p["track"],
-                "Votes": p["votes"],
-                "Innovation": sc["Innovation"],
-                "Execution": sc["Execution"],
-                "UX": sc["UX"],
-                "Impact": sc["Impact"],
-                "Weighted Score": weighted,
+            "UX Simplicity", 1.0, 10.0
