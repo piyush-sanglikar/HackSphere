@@ -708,14 +708,70 @@ elif nav == "🏆 Judge Console & Leaderboard":
 
         sc1, sc2, sc3, sc4 = st.columns(4)
         s_inn = sc1.slider(
-            "Innovation", 1.0, 10.0, float(target_proj["scores"]["Innovation"]), 0.5
+            "Innovation",
+            min_value=1.0,
+            max_value=10.0,
+            value=float(target_proj["scores"]["Innovation"]),
+            step=0.5,
         )
         s_exe = sc2.slider(
             "Technical Execution",
-            1.0,
-            10.0,
-            float(target_proj["scores"]["Execution"]),
-            0.5,
+            min_value=1.0,
+            max_value=10.0,
+            value=float(target_proj["scores"]["Execution"]),
+            step=0.5,
         )
         s_ux = sc3.slider(
-            "UX Simplicity", 1.0, 10.0
+            "UX Simplicity",
+            min_value=1.0,
+            max_value=10.0,
+            value=float(target_proj["scores"]["UX"]),
+            step=0.5,
+        )
+        s_imp = sc4.slider(
+            "Real-World Impact",
+            min_value=1.0,
+            max_value=10.0,
+            value=float(target_proj["scores"]["Impact"]),
+            step=0.5,
+        )
+
+        if st.button("Save Official Judge Scores", type="primary"):
+            target_proj["scores"] = {
+                "Innovation": s_inn,
+                "Execution": s_exe,
+                "UX": s_ux,
+                "Impact": s_imp,
+            }
+            st.success(f"Updated scores for {chosen_title}!")
+            st.rerun()
+    else:
+        st.info(
+            "Switch **Active Role** to **Judge** in the left sidebar to score prototypes live."
+        )
+
+    st.divider()
+    rows = []
+    for p in st.session_state.projects:
+        sc = p["scores"]
+        weighted = round(
+            sc["Innovation"] * 0.25
+            + sc["Execution"] * 0.30
+            + sc["UX"] * 0.20
+            + sc["Impact"] * 0.25,
+            2,
+        )
+        row_item = {
+            "Project": p["title"],
+            "Team": p["team"],
+            "Track": p["track"],
+            "Votes": p["votes"],
+            "Innovation": sc["Innovation"],
+            "Execution": sc["Execution"],
+            "UX": sc["UX"],
+            "Impact": sc["Impact"],
+            "Weighted Score": weighted,
+        }
+        rows.append(row_item)
+
+    df_board = pd.DataFrame(rows).sort_values(by="Weighted Score", ascending=False)
